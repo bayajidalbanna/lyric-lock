@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lyric Lock</title>
+<meta name="theme-color" content="#1d0d14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a small recording booth — calm while you set up, focused when the light goes red
+   IDEA: a lyric sheet clipped to the mic stand, then locked over the camera
+   PICTURE: the live camera frame with the locked lyrics is the whole stage
+   COLOUR/TYPE: deep wine room, warm off-white text, one coral "on air" red; Hind Siliguri for Bangla + Latin
+   LAYOUT: one calm column to set up; full-screen stage to sing; a sheet to review the take */
+:root{--bg:#1d0d14;--panel:#2a1520;--line:#4a2a38;--ink:#f6eef0;--dim:#c9b3bb;--red:#ff4d5e;--gold:#ffd27a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#setup{max-width:680px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 18px 40px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.brand svg{flex:none}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:700}
+.sub{color:var(--dim);margin:6px 0 22px}
+label.f{display:block;font-weight:600;margin:18px 0 6px}
+.hint{font-size:13px;color:var(--dim);font-weight:400}
+input[type=text],textarea,select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px}
+textarea{min-height:260px;resize:vertical;line-height:1.7;font-size:18px}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,.seg label:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{flex:1 1 0;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:15px;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.seg label:has(input:disabled){opacity:.4;cursor:not-allowed}
+.row{display:flex;align-items:center;gap:12px}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+.val{width:4.5em;text-align:right;white-space:nowrap;color:var(--dim)}
+.file{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.file input{flex:1 1 220px;font-size:14px;color:var(--dim)}
+.small{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px}
+.go{margin-top:28px;width:100%;min-height:58px;border:0;border-radius:16px;background:var(--red);color:#fff;font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}
+.err{color:var(--red);font-weight:600;margin-top:10px}
+.note{font-size:13px;color:var(--dim);margin-top:14px}
+</style>
+<section id="setup">
+  <div class="brand">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="6" y="19" width="32" height="22" rx="6" fill="#ff4d5e"/><path d="M13 19v-5a9 9 0 0 1 18 0v5" fill="none" stroke="#f6eef0" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="30" r="3.5" fill="#1d0d14"/></svg>
+    <h1>Lyric Lock</h1>
+  </div>
+  <p class="sub">Paste your lyrics, lock them over the camera, then sing and record.</p>
+
+  <label class="f" for="title">Song title</label>
+  <input type="text" id="title" placeholder="আমার গান" autocomplete="off">
+
+  <label class="f" for="lyr">Lyrics <span class="hint">— one line per row; empty rows are skipped</span></label>
+  <textarea id="lyr" spellcheck="false"></textarea>
+  <div class="hint" id="sampleNote">Sample lyrics — replace with your own.</div>
+
+  <label class="f">Lyrics in the final video</label>
+  <div class="seg">
+    <label><input type="radio" name="burn" value="1" checked>Burn into video</label>
+    <label><input type="radio" name="burn" value="0">Only I see them</label>
+  </div>
+
+  <label class="f">How many lines to show</label>
+  <div class="seg">
+    <label><input type="radio" name="sty" value="three" checked>Previous · now · next</label>
+    <label><input type="radio" name="sty" value="one">Current line only</label>
+  </div>
+
+  <label class="f">Lyrics position</label>
+  <div class="seg">
+    <label><input type="radio" name="pos" value="top">Top</label>
+    <label><input type="radio" name="pos" value="middle">Middle</label>
+    <label><input type="radio" name="pos" value="bottom" checked>Bottom</label>
+  </div>
+
+  <label class="f" for="size">Text size</label>
+  <div class="row"><input type="range" id="size" min="4" max="10" step="0.5" value="6.5"><span class="val" id="sizeV"></span></div>
+
+  <label class="f">Video shape</label>
+  <div class="seg">
+    <label><input type="radio" name="ar" value="9:16" checked>Portrait 9:16</label>
+    <label><input type="radio" name="ar" value="1:1">Square</label>
+    <label><input type="radio" name="ar" value="16:9">Landscape</label>
+  </div>
+
+  <label class="f">Moving to the next line</label>
+  <div class="seg">
+    <label><input type="radio" name="mode" value="tap" checked>I tap</label>
+    <label><input type="radio" name="mode" value="auto">Steady pace</label>
+    <label><input type="radio" name="mode" value="follow" id="followOpt">Repeat my last timing</label>
+  </div>
+  <div class="row" id="paceRow"><input type="range" id="pace" min="1.5" max="12" step="0.5" value="4"><span class="val" id="paceV"></span></div>
+  <div class="hint" id="modeHint"></div>
+
+  <label class="f" for="bg">Backing track <span class="hint">— optional, mixed into the video</span></label>
+  <div class="file"><input type="file" id="bg" accept="audio/*"><button class="small hide" id="bgClear" type="button">Remove</button></div>
+  <div class="row" id="bgVolRow" style="display:none"><span class="hint" style="width:5em">Volume</span><input type="range" id="bgVol" min="0" max="1" step="0.05" value="0.6"><span class="val" id="bgVolV"></span></div>
+
+  <button class="go" id="lockBtn" type="button">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3" fill="#fff"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#fff" stroke-width="2.4"/></svg>
+    Lock lyrics &amp; open camera
+  </button>
+  <div class="err" id="setupErr"></div>
+  <p class="note">Use headphones with a backing track so the music isn't recorded twice. Works in Chrome or Safari when the page is opened from an https link.</p>
+</section>
+
+<style>
+#stage{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+.top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:linear-gradient(#000a,#0000)}
+.pill{display:flex;align-items:center;gap:6px;background:#0008;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.pill.rec{background:var(--red);font-weight:700}
+.pill.rec::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.ttl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.ib{width:44px;height:44px;border-radius:50%;border:0;background:#0008;display:grid;place-items:center;flex:none}
+.ib:disabled{opacity:.35}
+.area{flex:1;display:grid;place-items:center;overflow:hidden}
+.frame{position:relative;background:#111}
+.frame canvas{position:absolute;inset:0;width:100%;height:100%}
+#tele{position:absolute;left:4%;right:4%;text-align:center;pointer-events:none;display:flex;flex-direction:column;gap:.2em;padding:.4em .5em;border-radius:14px;background:#0007}
+#tele div{line-height:1.35;text-shadow:0 2px 6px #000}
+#tele .cur{font-weight:700;color:#fff}
+#tele .oth{opacity:.55;font-size:.72em}
+#count{position:absolute;inset:0;display:grid;place-items:center;font-size:min(40vw,240px);font-weight:700;color:#fff;text-shadow:0 6px 30px #000;pointer-events:none}
+#camErr{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--ink);background:var(--bg)}
+.bot{position:absolute;bottom:0;left:0;right:0;z-index:5;padding:12px 16px max(18px,env(safe-area-inset-bottom));background:linear-gradient(#0000,#000c)}
+.meter{height:4px;border-radius:2px;background:#fff2;margin:0 auto 12px;max-width:260px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--gold);transition:width .08s}
+.ctl{display:flex;align-items:center;justify-content:center;gap:clamp(14px,6vw,40px)}
+.nav{width:60px;height:60px;border-radius:50%;border:2px solid #fff6;background:#0006;display:grid;place-items:center}
+.recb{width:78px;height:78px;border-radius:50%;border:4px solid #fff;background:transparent;display:grid;place-items:center;padding:0}
+.recb i{width:58px;height:58px;border-radius:50%;background:var(--red);transition:all .2s}
+.recb.on i{width:30px;height:30px;border-radius:7px}
+.lnum{text-align:center;font-size:13px;color:#fffb;margin-top:8px}
+</style>
+<section id="stage" class="hide">
+  <div class="top">
+    <button class="ib" id="editBtn" type="button" aria-label="Unlock and edit lyrics">
+      <svg width="20" height="20" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3" fill="#ff4d5e"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#fff" stroke-width="2.4"/></svg>
+    </button>
+    <div class="ttl" id="stTitle"></div>
+    <div class="pill" id="timer">Locked</div>
+    <button class="ib" id="flipBtn" type="button" aria-label="Switch camera">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13a3 3 0 0 0 5.5 1.6M15 12a3 3 0 0 0-5.5-1.6"/><path d="M14.5 15.5v-1.9h1.9M9.5 8.5v1.9H7.6"/></svg>
+    </button>
+    <button class="ib" id="mirBtn" type="button" aria-label="Mirror video">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 3v18" stroke-dasharray="2 2"/><path d="M9 7 4 17h5zM15 7l5 10h-5z"/></svg>
+    </button>
+  </div>
+  <div class="area" id="area">
+    <div class="frame" id="frame">
+      <canvas id="cv"></canvas>
+      <div id="tele"></div>
+      <div id="count" class="hide"></div>
+      <div id="camErr" class="hide"></div>
+    </div>
+  </div>
+  <div class="bot">
+    <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    <div class="ctl">
+      <button class="nav" id="prevBtn" type="button" aria-label="Previous line"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button class="recb" id="recBtn" type="button" aria-label="Start recording"><i></i></button>
+      <button class="nav" id="nextBtn" type="button" aria-label="Next line"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+    <div class="lnum" id="lnum"></div>
+  </div>
+</section>
+
+<style>
+#review{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+#review h2{font-size:22px;margin:0 0 10px}
+#review video{flex:1;width:100%;min-height:0;background:#000;border-radius:14px;object-fit:contain}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.acts a,.acts button{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;font-weight:600;text-decoration:none;color:var(--ink)}
+.acts .pri{background:var(--red);border-color:var(--red);color:#fff}
+#revInfo{font-size:13px;color:var(--dim);margin-top:8px}
+</style>
+<section id="review" class="hide">
+  <h2>Your take</h2>
+  <video id="play" controls playsinline></video>
+  <div class="acts">
+    <a id="dl" class="pri" href="#">Download video</a>
+    <button id="shareBtn" type="button" class="hide">Share</button>
+    <button id="retake" type="button">Record again</button>
+  </div>
+  <div id="revInfo"></div>
+</section>
+
+<video id="cam" playsinline muted autoplay style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0"></video>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='lyriclock.v1';
+const SAMPLE=`আকাশ জুড়ে মেঘের খেলা
+নদীর বুকে সাঁঝের বেলা
+তোমার কথা মনে পড়ে
+একলা আমি বসে ঘরে
+
+বাতাস বলে চুপিচুপি
+ফিরবে কবে, বলো তুমি
+পথের ধারে প্রদীপ জ্বেলে
+থাকব আমি দুয়ার খুলে`;
+const S={lines:[],idx:0,burn:true,sty:'three',pos:'bottom',size:6.5,ar:'9:16',mode:'tap',pace:4,facing:'user',mirror:true,timing:[],title:''};
+let stream=null,actx=null,dest=null,micNode=null,micGain=null,analyser=null,bgEl=new Audio(),bgNode=null,bgGain=null,bgURL=null;
+let rec=null,chunks=[],recOn=false,t0=0,taps=[],raf=0,wake=null,lastBlob=null,lastURL=null,counting=false;
+const cv=$('cv'),ctx=cv.getContext('2d'),cam=$('cam');
+const FONT='"Hind Siliguri","Noto Sans Bengali",sans-serif';
+
+/* ---------- saved settings ---------- */
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){Object.assign(S,d.s||{});$('lyr').value=d.text??SAMPLE;$('title').value=d.s?.title||'';return}}catch(e){}$('lyr').value=SAMPLE}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({text:$('lyr').value,s:{burn:S.burn,sty:S.sty,pos:S.pos,size:S.size,ar:S.ar,mode:S.mode,pace:S.pace,mirror:S.mirror,timing:S.timing,title:S.title}}))}catch(e){}}
+function setRadio(n,v){const el=document.querySelector(`input[name=${n}][value="${v}"]`);if(el)el.checked=true}
+function radio(n){return document.querySelector(`input[name=${n}]:checked`)?.value}
+
+load();
+setRadio('burn',S.burn?'1':'0');setRadio('sty',S.sty);setRadio('pos',S.pos);setRadio('ar',S.ar);
+$('size').value=S.size;$('pace').value=S.pace;
+if(S.mode==='follow'&&!S.timing.length)S.mode='tap';setRadio('mode',S.mode);
+
+function syncSetup(){
+  $('sizeV').textContent=$('size').value;
+  $('paceV').textContent=$('pace').value+' s';
+  $('bgVolV').textContent=Math.round($('bgVol').value*100)+'%';
+  const m=radio('mode');
+  $('paceRow').style.display=m==='auto'?'flex':'none';
+  $('followOpt').disabled=!S.timing.length;
+  $('modeHint').textContent=m==='tap'?'Tap › (or the right side of the video) as you reach each line. Your taps are saved so the next take can follow them.'
+    :m==='auto'?'Lines move on by themselves at this many seconds each, starting when recording starts.'
+    :`Replays the ${S.timing.length} line changes you tapped in your last take, timed from the start.`;
+  $('sampleNote').style.display=$('lyr').value.trim()===SAMPLE.trim()?'block':'none';
+}
+document.querySelectorAll('#setup input,#setup textarea').forEach(el=>el.addEventListener('input',syncSetup));
+syncSetup();
+
+$('bg').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(bgURL)URL.revokeObjectURL(bgURL);bgURL=URL.createObjectURL(f);bgEl.src=bgURL;
+  $('bgClear').classList.remove('hide');$('bgVolRow').style.display='flex';
+});
+$('bgClear').addEventListener('click',()=>{bgEl.removeAttribute('src');bgEl.load();if(bgURL)URL.revokeObjectURL(bgURL);bgURL=null;$('bg').value='';$('bgClear').classList.add('hide');$('bgVolRow').style.display='none'});
+$('bgVol').addEventListener('input',()=>{if(bgGain)bgGain.gain.value=+$('bgVol').value});
+
+/* ---------- lock & camera ---------- */
+$('lockBtn').addEventListener('click',async()=>{
+  $('setupErr').textContent='';
+  const lines=$('lyr').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!lines.length){$('setupErr').textContent='Add at least one line of lyrics first.';return}
+  Object.assign(S,{lines,idx:0,burn:radio('burn')==='1',sty:radio('sty'),pos:radio('pos'),ar:radio('ar'),mode:radio('mode'),size:+$('size').value,pace:+$('pace').value,title:$('title').value.trim()});
+  save();
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$('setupErr').textContent='This browser can’t record here. Open the page from an https link in Chrome (Android) or Safari (iPhone).';return}
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    await actx.resume();
+    if(!dest){dest=actx.createMediaStreamDestination();micGain=actx.createGain();analyser=actx.createAnalyser();analyser.fftSize=512;micGain.connect(dest);micGain.connect(analyser)}
+    if(bgEl.src&&!bgNode){bgNode=actx.createMediaElementSource(bgEl);bgGain=actx.createGain();bgNode.connect(bgGain);bgGain.connect(dest);bgGain.connect(actx.destination)}
+    if(bgGain)bgGain.gain.value=+$('bgVol').value;
+  }catch(e){}
+  $('setup').classList.add('hide');$('stage').classList.remove('hide');
+  $('stTitle').textContent=S.title||'Untitled song';
+  try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
+  try{await document.fonts.load(`700 40px ${FONT}`)}catch(e){}
+  fit();renderTele();await openCam();
+  cancelAnimationFrame(raf);loop();
+});
+
+async function openCam(){
+  $('camErr').classList.add('hide');
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  const [a,b]=S.ar.split(':').map(Number);
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:S.facing,width:{ideal:a>=b?1920:1080},height:{ideal:a>=b?1080:1920}},
+      audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  }catch(e){
+    $('camErr').textContent='Camera or microphone was blocked. Allow both in your browser’s site settings, then tap the padlock and lock again.';
+    $('camErr').classList.remove('hide');return;
+  }
+  cam.srcObject=stream;try{await cam.play()}catch(e){}
+  if(actx&&stream.getAudioTracks().length){try{micNode?.disconnect()}catch(e){}micNode=actx.createMediaStreamSource(stream);micNode.connect(micGain)}
+}
+
+function fit(){
+  const [a,b]=S.ar.split(':').map(Number);
+  cv.width=a>b?1280:a===b?1080:720;cv.height=a>b?720:a===b?1080:1280;
+  const ar=$('area'),W=ar.clientWidth,H=ar.clientHeight,r=a/b;
+  let w=W,h=W/r;if(h>H){h=H;w=H*r}
+  $('frame').style.width=w+'px';$('frame').style.height=h+'px';
+  $('tele').style.fontSize=(w*S.size/100)+'px';
+}
+addEventListener('resize',()=>{if(!$('stage').classList.contains('hide'))fit()});
+
+/* ---------- lyrics ---------- */
+function visible(){
+  const L=S.lines,i=S.idx,out=[];
+  if(S.sty==='three'&&L[i-1])out.push([L[i-1],0]);
+  out.push([L[i]||'',1]);
+  if(S.sty==='three'&&L[i+1])out.push([L[i+1],0]);
+  return out;
+}
+function renderTele(){
+  const t=$('tele');t.style.display=S.burn?'none':'flex';
+  t.style.top=S.pos==='top'?'14%':S.pos==='middle'?'50%':'auto';
+  t.style.bottom=S.pos==='bottom'?'24%':'auto';
+  t.style.transform=S.pos==='middle'?'translateY(-50%)':'none';
+  t.replaceChildren(...visible().map(([txt,c])=>{const d=document.createElement('div');d.className=c?'cur':'oth';d.textContent=txt;return d}));
+  $('lnum').textContent=`Line ${S.idx+1} of ${S.lines.length}`;
+}
+function setIdx(i,byTap){
+  i=Math.max(0,Math.min(S.lines.length-1,i));
+  if(i===S.idx)return;S.idx=i;
+  if(recOn&&byTap&&S.mode==='tap')taps.push([Math.round(performance.now()-t0),i]);
+  renderTele();
+}
+function wrap(text,maxW){
+  const words=text.split(/\s+/),out=[];let cur='';
+  for(const w of words){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxW&&cur){out.push(cur);cur=w}else cur=t}
+  if(cur)out.push(cur);return out;
+}
+function drawLyrics(){
+  const W=cv.width,H=cv.height,base=W*S.size/100,maxW=W*0.86,rows=[];
+  for(const [txt,c] of visible()){
+    const fs=c?base:base*0.72;ctx.font=`${c?700:600} ${fs}px ${FONT}`;
+    for(const l of wrap(txt,maxW))rows.push({l,fs,c});
+  }
+  const total=rows.reduce((s,r)=>s+r.fs*1.38,0),pad=base*0.45;
+  let y=S.pos==='top'?H*0.1:S.pos==='middle'?(H-total)/2:H*0.9-total-pad*2;
+  if(S.pos==='bottom'&&H>W)y=H*0.82-total;
+  ctx.fillStyle='rgba(0,0,0,.42)';
+  const bx=W*0.04,bw=W*0.92,by=y-pad,bh=total+pad*2,rr=base*0.5;
+  ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,bw,bh,rr):ctx.rect(bx,by,bw,bh);ctx.fill();
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=base*0.25;
+  for(const r of rows){
+    const lh=r.fs*1.38;ctx.font=`${r.c?700:600} ${r.fs}px ${FONT}`;
+    ctx.fillStyle=r.c?'#ffffff':'rgba(255,255,255,.55)';
+    ctx.fillText(r.l,W/2,y+lh/2);y+=lh;
+  }
+  ctx.shadowBlur=0;
+}
+
+/* ---------- draw loop ---------- */
+const buf=new Uint8Array(512);
+function loop(){
+  const W=cv.width,H=cv.height;
+  ctx.fillStyle='#111';ctx.fillRect(0,0,W,H);
+  if(cam.readyState>=2&&cam.videoWidth){
+    const vw=cam.videoWidth,vh=cam.videoHeight,sc=Math.max(W/vw,H/vh),dw=vw*sc,dh=vh*sc;
+    ctx.save();if(S.mirror){ctx.translate(W,0);ctx.scale(-1,1)}
+    ctx.drawImage(cam,(W-dw)/2,(H-dh)/2,dw,dh);ctx.restore();
+  }
+  if(recOn){
+    const el=performance.now()-t0;
+    if(S.mode==='auto')setIdx(Math.floor(el/1000/S.pace));
+    else if(S.mode==='follow'){let k=S.timing[0]?.[1]||0;for(const [t,i] of S.timing){if(t<=el)k=i;else break}setIdx(k)}
+    const s=Math.floor(el/1000);$('timer').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  }
+  if(S.burn)drawLyrics();
+  if(analyser){analyser.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));$('meter').style.width=Math.min(100,m/1.1)+'%'}
+  raf=requestAnimationFrame(loop);
+}
+
+/* ---------- recording ---------- */
+function pickType(){
+  for(const t of['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])
+    if(MediaRecorder.isTypeSupported?.(t))return t;
+  return '';
+}
+async function startRec(){
+  if(recOn||counting||!stream)return;
+  counting=true;$('recBtn').disabled=true;
+  if(S.mode!=='tap')setIdx(0);
+  for(const n of[3,2,1]){$('count').textContent=n;$('count').classList.remove('hide');await new Promise(r=>setTimeout(r,900))}
+  $('count').classList.add('hide');counting=false;$('recBtn').disabled=false;
+  const tracks=[...cv.captureStream(30).getVideoTracks()];
+  if(dest)tracks.push(...dest.stream.getAudioTracks());else tracks.push(...stream.getAudioTracks());
+  const type=pickType();chunks=[];
+  try{rec=new MediaRecorder(new MediaStream(tracks),type?{mimeType:type,videoBitsPerSecond:5e6,audioBitsPerSecond:192000}:{})}
+  catch(e){rec=new MediaRecorder(new MediaStream(tracks))}
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  rec.onstop=finish;
+  rec.start(1000);t0=performance.now();taps=[[0,S.idx]];recOn=true;
+  if(bgEl.src){bgEl.currentTime=0;bgEl.play().catch(()=>{})}
+  $('recBtn').classList.add('on');$('recBtn').setAttribute('aria-label','Stop recording');
+  $('timer').classList.add('rec');$('timer').textContent='0:00';
+  $('editBtn').disabled=$('flipBtn').disabled=true;
+}
+function stopRec(){
+  if(!recOn)return;recOn=false;rec.stop();bgEl.pause();
+  if(S.mode==='tap'&&taps.length>1){S.timing=taps;save()}
+  $('recBtn').classList.remove('on');$('recBtn').setAttribute('aria-label','Start recording');
+  $('timer').classList.remove('rec');$('timer').textContent='Locked';
+  $('editBtn').disabled=$('flipBtn').disabled=false;
+}
+function finish(){
+  const type=rec.mimeType||chunks[0]?.type||'video/webm';
+  lastBlob=new Blob(chunks,{type});
+  if(lastURL)URL.revokeObjectURL(lastURL);lastURL=URL.createObjectURL(lastBlob);
+  const ext=type.includes('mp4')?'mp4':'webm';
+  const name=((S.title||'my-song').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'my-song')+'.'+ext;
+  $('play').src=lastURL;$('dl').href=lastURL;$('dl').download=name;$('dl').dataset.name=name;
+  $('revInfo').textContent=`${(lastBlob.size/1048576).toFixed(1)} MB · ${ext.toUpperCase()}`+(ext==='webm'?' · if an app won’t take WebM, Share usually converts it':'');
+  const file=new File([lastBlob],name,{type});
+  $('shareBtn').classList.toggle('hide',!(navigator.canShare&&navigator.canShare({files:[file]})));
+  $('review').classList.remove('hide');
+}
+$('shareBtn').addEventListener('click',async()=>{
+  try{await navigator.share({files:[new File([lastBlob],$('dl').dataset.name,{type:lastBlob.type})],title:S.title||'My song'})}catch(e){}
+});
+$('retake').addEventListener('click',()=>{$('play').pause();$('review').classList.add('hide');setIdx(0);S.idx=0;renderTele();syncSetup()});
+
+/* ---------- stage controls ---------- */
+$('recBtn').addEventListener('click',()=>recOn?stopRec():startRec());
+$('prevBtn').addEventListener('click',()=>setIdx(S.idx-1,true));
+$('nextBtn').addEventListener('click',()=>setIdx(S.idx+1,true));
+$('frame').addEventListener('click',e=>{const r=$('frame').getBoundingClientRect();setIdx(S.idx+(e.clientX-r.left<r.width/3?-1:1),true)});
+$('flipBtn').addEventListener('click',()=>{S.facing=S.facing==='user'?'environment':'user';S.mirror=S.facing==='user';save();openCam()});
+$('mirBtn').addEventListener('click',()=>{S.mirror=!S.mirror;save()});
+$('editBtn').addEventListener('click',()=>{
+  if(recOn)return;cancelAnimationFrame(raf);
+  if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+  try{wake?.release()}catch(e){}
+  $('stage').classList.add('hide');$('setup').classList.remove('hide');syncSetup();
+});
+addEventListener('keydown',e=>{
+  if($('stage').classList.contains('hide')||!$('review').classList.contains('hide'))return;
+  if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();setIdx(S.idx+1,true)}
+  else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();setIdx(S.idx-1,true)}
+  else if(e.key==='r'||e.key==='Enter'){recOn?stopRec():startRec()}
+});
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&!$('stage').classList.contains('hide')){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}});
+}
+</script>
+</body>
+</html>
