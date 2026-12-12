@@ -7,13 +7,13 @@
 <meta name="theme-color" content="#1d0d14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700&family=Atma:wght@500;700&family=Baloo+Da+2:wght@500;700&family=Galada&family=Hind+Siliguri:wght@400;500;600;700&family=Mina:wght@400;700&family=Noto+Serif+Bengali:wght@500;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a small recording booth — calm while you set up, focused when the light goes red
-   IDEA: a lyric sheet clipped to the mic stand, then locked over the camera
-   PICTURE: the live camera frame with the locked lyrics is the whole stage
+   IDEA: a lyric sheet clipped to the mic stand, locked over the camera, then a mixing desk for the take
+   PICTURE: the live camera frame (and later the edited preview) with the lyrics on it
    COLOUR/TYPE: deep wine room, warm off-white text, one coral "on air" red; Hind Siliguri for Bangla + Latin
-   LAYOUT: one calm column to set up; full-screen stage to sing; a sheet to review the take */
+   LAYOUT: one calm column to set up; full-screen stage to sing; preview + tabs to edit; a sheet for the result */
 :root{--bg:#1d0d14;--panel:#2a1520;--line:#4a2a38;--ink:#f6eef0;--dim:#c9b3bb;--red:#ff4d5e;--gold:#ffd27a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}
@@ -33,21 +33,33 @@ h1{font-size:34px;line-height:1.05;margin:0;font-weight:700}
 .sub{color:var(--dim);margin:6px 0 22px}
 label.f{display:block;font-weight:600;margin:18px 0 6px}
 .hint{font-size:13px;color:var(--dim);font-weight:400}
-input[type=text],textarea,select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px}
-textarea{min-height:260px;resize:vertical;line-height:1.7;font-size:18px}
-input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,.seg label:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+input[type=text],textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px}
+textarea{min-height:240px;resize:vertical;line-height:1.7;font-size:18px}
+input:focus-visible,textarea:focus-visible,button:focus-visible,.seg label:focus-within{outline:3px solid var(--gold);outline-offset:2px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg label{flex:1 1 0;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:15px;cursor:pointer}
+.seg label{flex:1 1 0;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:15px;cursor:pointer;line-height:1.25}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg label:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 .seg label:has(input:disabled){opacity:.4;cursor:not-allowed}
+.seg.wrap label{flex:1 1 90px}
+.fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+.fonts label{font-size:19px;min-height:52px}
 .row{display:flex;align-items:center;gap:12px}
+.lab{width:5.5em;flex:none}
 input[type=range]{flex:1;accent-color:var(--red);height:44px}
-.val{width:4.5em;text-align:right;white-space:nowrap;color:var(--dim)}
+.val{width:4.8em;text-align:right;white-space:nowrap;color:var(--dim);font-variant-numeric:tabular-nums}
+.crow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:36px;height:36px;border-radius:50%;border:2px solid #fff5;padding:0}
+input[type=color]{width:52px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:3px}
 .file{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .file input{flex:1 1 220px;font-size:14px;color:var(--dim)}
-.small{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px}
+.small{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;font-weight:600}
+.small.pri{background:var(--red);border-color:var(--red);color:#fff}
+details.sty{margin-top:22px;background:#24111a;border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px}
+details.sty summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}
 .go{margin-top:28px;width:100%;min-height:58px;border:0;border-radius:16px;background:var(--red);color:#fff;font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}
+.go:disabled{opacity:.5}
 .err{color:var(--red);font-weight:600;margin-top:10px}
 .note{font-size:13px;color:var(--dim);margin-top:14px}
 </style>
@@ -56,63 +68,105 @@ input[type=range]{flex:1;accent-color:var(--red);height:44px}
     <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="6" y="19" width="32" height="22" rx="6" fill="#ff4d5e"/><path d="M13 19v-5a9 9 0 0 1 18 0v5" fill="none" stroke="#f6eef0" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="30" r="3.5" fill="#1d0d14"/></svg>
     <h1>Lyric Lock</h1>
   </div>
-  <p class="sub">Paste your lyrics, lock them over the camera, then sing and record.</p>
+  <p class="sub">Paste your lyrics, lock them over the camera, sing — then polish the take before you save it.</p>
 
   <label class="f" for="title">Song title</label>
-  <input type="text" id="title" placeholder="আমার গান" autocomplete="off">
+  <input type="text" id="title" data-k="s.title" placeholder="আমার গান" autocomplete="off">
 
   <label class="f" for="lyr">Lyrics <span class="hint">— one line per row; empty rows are skipped</span></label>
   <textarea id="lyr" spellcheck="false"></textarea>
   <div class="hint" id="sampleNote">Sample lyrics — replace with your own.</div>
 
-  <label class="f">Lyrics in the final video</label>
-  <div class="seg">
-    <label><input type="radio" name="burn" value="1" checked>Burn into video</label>
-    <label><input type="radio" name="burn" value="0">Only I see them</label>
-  </div>
-
-  <label class="f">How many lines to show</label>
-  <div class="seg">
-    <label><input type="radio" name="sty" value="three" checked>Previous · now · next</label>
-    <label><input type="radio" name="sty" value="one">Current line only</label>
-  </div>
-
-  <label class="f">Lyrics position</label>
-  <div class="seg">
-    <label><input type="radio" name="pos" value="top">Top</label>
-    <label><input type="radio" name="pos" value="middle">Middle</label>
-    <label><input type="radio" name="pos" value="bottom" checked>Bottom</label>
-  </div>
-
-  <label class="f" for="size">Text size</label>
-  <div class="row"><input type="range" id="size" min="4" max="10" step="0.5" value="6.5"><span class="val" id="sizeV"></span></div>
-
   <label class="f">Video shape</label>
   <div class="seg">
-    <label><input type="radio" name="ar" value="9:16" checked>Portrait 9:16</label>
-    <label><input type="radio" name="ar" value="1:1">Square</label>
-    <label><input type="radio" name="ar" value="16:9">Landscape</label>
+    <label><input type="radio" name="s-ar" data-k="s.ar" value="9:16">Portrait 9:16</label>
+    <label><input type="radio" name="s-ar" data-k="s.ar" value="1:1">Square</label>
+    <label><input type="radio" name="s-ar" data-k="s.ar" value="16:9">Landscape</label>
   </div>
 
-  <label class="f">Moving to the next line</label>
+  <label class="f">Moving to the next line while you sing</label>
   <div class="seg">
-    <label><input type="radio" name="mode" value="tap" checked>I tap</label>
-    <label><input type="radio" name="mode" value="auto">Steady pace</label>
-    <label><input type="radio" name="mode" value="follow" id="followOpt">Repeat my last timing</label>
+    <label><input type="radio" name="s-mode" data-k="s.mode" value="tap">I tap</label>
+    <label><input type="radio" name="s-mode" data-k="s.mode" value="auto">Steady pace</label>
+    <label><input type="radio" name="s-mode" data-k="s.mode" value="follow" id="followOpt">Repeat last timing</label>
   </div>
-  <div class="row" id="paceRow"><input type="range" id="pace" min="1.5" max="12" step="0.5" value="4"><span class="val" id="paceV"></span></div>
+  <div class="row" id="paceRow"><input type="range" data-k="s.pace" min="1.5" max="12" step="0.5" aria-label="Seconds per line"><span class="val" data-v="s.pace" data-f="s"></span></div>
   <div class="hint" id="modeHint"></div>
 
-  <label class="f" for="bg">Backing track <span class="hint">— optional, mixed into the video</span></label>
+  <label class="f" for="bg">Backing track <span class="hint">— optional; you'll set its volume after recording</span></label>
   <div class="file"><input type="file" id="bg" accept="audio/*"><button class="small hide" id="bgClear" type="button">Remove</button></div>
-  <div class="row" id="bgVolRow" style="display:none"><span class="hint" style="width:5em">Volume</span><input type="range" id="bgVol" min="0" max="1" step="0.05" value="0.6"><span class="val" id="bgVolV"></span></div>
+
+  <details class="sty">
+    <summary>Lyrics look — font, colours, background, fade</summary>
+    <div id="styleHome">
+<style>
+#stylePanel .f:first-child{margin-top:6px}
+</style>
+<div id="stylePanel">
+  <label class="f">Lyrics in the saved video</label>
+  <div class="seg">
+    <label><input type="radio" name="st-show" data-k="st.show" value="true">Show</label>
+    <label><input type="radio" name="st-show" data-k="st.show" value="false">Hide (only I see them)</label>
+  </div>
+
+  <label class="f">Font</label>
+  <div class="seg fonts" id="fontBox"></div>
+
+  <label class="f" for="cText">Text colour</label>
+  <div class="crow"><div class="sw" data-for="cText" data-cs="#ffffff,#ffd27a,#ff9fb0,#8fe3ff,#b9ff94,#151515"></div><input type="color" id="cText" data-k="st.color" aria-label="Custom text colour"></div>
+
+  <label class="f">Karaoke fill <span class="hint">— colour sweeps across each line as you sing it</span></label>
+  <div class="seg">
+    <label><input type="radio" name="st-kara" data-k="st.kara" value="false">Off</label>
+    <label><input type="radio" name="st-kara" data-k="st.kara" value="true">On</label>
+  </div>
+  <div id="hiRow" style="margin-top:8px"><div class="crow"><div class="sw" data-for="cHi" data-cs="#ffd27a,#ff4d5e,#4dd2ff,#7dff9b,#ff9de2,#ffffff"></div><input type="color" id="cHi" data-k="st.hi" aria-label="Custom fill colour"></div></div>
+
+  <label class="f">Background behind lyrics</label>
+  <div class="seg">
+    <label><input type="radio" name="st-bg" data-k="st.bg" value="none">None</label>
+    <label><input type="radio" name="st-bg" data-k="st.bg" value="box">Box</label>
+    <label><input type="radio" name="st-bg" data-k="st.bg" value="band">Band</label>
+    <label><input type="radio" name="st-bg" data-k="st.bg" value="fade">Soft fade</label>
+  </div>
+  <div id="bgRows" style="margin-top:8px">
+    <div class="crow"><div class="sw" data-for="cBg" data-cs="#000000,#1d0d14,#0b2a4a,#4a0d16,#ffffff,#ff4d5e"></div><input type="color" id="cBg" data-k="st.bgc" aria-label="Custom background colour"></div>
+    <div class="row"><span class="hint lab">Strength</span><input type="range" data-k="st.bga" min="0.05" max="0.95" step="0.05" aria-label="Background strength"><span class="val" data-v="st.bga" data-f="%"></span></div>
+  </div>
+
+  <label class="f">When lines change</label>
+  <div class="seg">
+    <label><input type="radio" name="st-tr" data-k="st.tr" value="none">Cut</label>
+    <label><input type="radio" name="st-tr" data-k="st.tr" value="fade">Fade</label>
+    <label><input type="radio" name="st-tr" data-k="st.tr" value="slide">Fade + slide up</label>
+  </div>
+  <div class="row" id="trdRow"><span class="hint lab">Fade time</span><input type="range" data-k="st.trd" min="0.1" max="1" step="0.05" aria-label="Fade time"><span class="val" data-v="st.trd" data-f="s"></span></div>
+
+  <label class="f">How many lines</label>
+  <div class="seg">
+    <label><input type="radio" name="st-sty" data-k="st.sty" value="three">Previous · now · next</label>
+    <label><input type="radio" name="st-sty" data-k="st.sty" value="one">Current line only</label>
+  </div>
+
+  <label class="f">Position</label>
+  <div class="seg">
+    <label><input type="radio" name="st-pos" data-k="st.pos" value="top">Top</label>
+    <label><input type="radio" name="st-pos" data-k="st.pos" value="middle">Middle</label>
+    <label><input type="radio" name="st-pos" data-k="st.pos" value="bottom">Bottom</label>
+  </div>
+
+  <label class="f">Text size</label>
+  <div class="row"><input type="range" data-k="st.size" min="4" max="10" step="0.5" aria-label="Text size"><span class="val" data-v="st.size"></span></div>
+</div>
+    </div>
+  </details>
 
   <button class="go" id="lockBtn" type="button">
     <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3" fill="#fff"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#fff" stroke-width="2.4"/></svg>
     Lock lyrics &amp; open camera
   </button>
   <div class="err" id="setupErr"></div>
-  <p class="note">Use headphones with a backing track so the music isn't recorded twice. Works in Chrome or Safari when the page is opened from an https link.</p>
+  <p class="note">Use headphones with a backing track — your voice and the music are kept apart so you can balance them after. Works in Chrome or Safari when the page is opened from an https link.</p>
 </section>
 
 <style>
@@ -128,10 +182,6 @@ input[type=range]{flex:1;accent-color:var(--red);height:44px}
 .area{flex:1;display:grid;place-items:center;overflow:hidden}
 .frame{position:relative;background:#111}
 .frame canvas{position:absolute;inset:0;width:100%;height:100%}
-#tele{position:absolute;left:4%;right:4%;text-align:center;pointer-events:none;display:flex;flex-direction:column;gap:.2em;padding:.4em .5em;border-radius:14px;background:#0007}
-#tele div{line-height:1.35;text-shadow:0 2px 6px #000}
-#tele .cur{font-weight:700;color:#fff}
-#tele .oth{opacity:.55;font-size:.72em}
 #count{position:absolute;inset:0;display:grid;place-items:center;font-size:min(40vw,240px);font-weight:700;color:#fff;text-shadow:0 6px 30px #000;pointer-events:none}
 #camErr{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--ink);background:var(--bg)}
 .bot{position:absolute;bottom:0;left:0;right:0;z-index:5;padding:12px 16px max(18px,env(safe-area-inset-bottom));background:linear-gradient(#0000,#000c)}
@@ -161,7 +211,7 @@ input[type=range]{flex:1;accent-color:var(--red);height:44px}
   <div class="area" id="area">
     <div class="frame" id="frame">
       <canvas id="cv"></canvas>
-      <div id="tele"></div>
+      <canvas id="ov"></canvas>
       <div id="count" class="hide"></div>
       <div id="camErr" class="hide"></div>
     </div>
@@ -178,26 +228,143 @@ input[type=range]{flex:1;accent-color:var(--red);height:44px}
 </section>
 
 <style>
-#review{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
-#review h2{font-size:22px;margin:0 0 10px}
-#review video{flex:1;width:100%;min-height:0;background:#000;border-radius:14px;object-fit:contain}
+#editor{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column}
+.ehead{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px 8px}
+.ehead b{font-size:18px;flex:1}
+.pv{height:clamp(190px,38vh,560px);display:grid;place-items:center;background:#000;flex:none}
+.tbar{display:flex;align-items:center;gap:10px;padding:6px 12px}
+#seek{flex:1}
+#tcur{font-size:13px;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pp{width:46px;height:46px;border-radius:50%;border:0;background:var(--ink);display:grid;place-items:center;flex:none}
+.tabs{display:flex;padding:0 8px;overflow-x:auto;border-bottom:1px solid var(--line);flex:none}
+.tab{flex:1 0 auto;min-height:46px;background:none;border:0;border-bottom:3px solid transparent;padding:0 12px;color:var(--dim);font-weight:600;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+.panel{flex:1;overflow:auto;padding:4px 16px 24px;overscroll-behavior:contain}
+.tp>.f:first-child,.tp>div:first-child{margin-top:14px}
+.syncbar{display:flex;gap:8px;flex-wrap:wrap}
+.syncbar button{flex:1 1 150px}
+#syncMsg{margin:8px 0 4px}
+.lr{display:grid;grid-template-columns:auto 42px 42px auto 1fr;gap:6px;align-items:center;padding:6px;border-radius:12px;margin-top:2px}
+.lr.on{background:var(--panel);box-shadow:inset 0 0 0 1px var(--red)}
+.lr button{min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:15px}
+.lr .tm{min-width:70px;font-variant-numeric:tabular-nums;color:var(--gold);font-weight:600}
+.lr .now{padding:0 10px}
+.lr .lt{background:transparent;border:1px solid transparent;border-radius:10px;padding:8px;font-size:17px;width:100%}
+.lr .lt:focus{border-color:var(--line);background:var(--panel)}
+@media(max-width:440px){.lr .lt{grid-column:1/-1}}
+.efoot{padding:10px 16px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line);flex:none}
+.efoot .go{margin:0;min-height:54px}
+</style>
+<section id="editor" class="hide">
+  <div class="ehead"><button id="reRec" class="small" type="button">← Record again</button><b>Edit your take</b></div>
+  <div class="pv" id="pv"><div class="frame" id="eframe"><canvas id="ecv"></canvas></div></div>
+  <div class="tbar">
+    <button class="pp" id="pp" type="button" aria-label="Play"></button>
+    <input type="range" id="seek" min="0" max="1" step="0.01" value="0" aria-label="Position in the take">
+    <span id="tcur">0:00 / 0:00</span>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-t="lyrics" aria-selected="true">Lyrics timing</button>
+    <button class="tab" role="tab" data-t="style" aria-selected="false">Style</button>
+    <button class="tab" role="tab" data-t="sound" aria-selected="false">Sound</button>
+    <button class="tab" role="tab" data-t="look" aria-selected="false">Title &amp; filter</button>
+  </div>
+  <div class="panel" id="panel">
+    <div class="tp" id="tp-lyrics">
+      <div class="syncbar"><button id="syncBtn" class="small pri" type="button">Auto-sync to my voice</button><button id="resetBtn" class="small" type="button">Reset to my taps</button></div>
+      <p class="hint" id="syncMsg">Auto-sync moves each line to where your voice starts singing nearby. Tap a time to jump there, use − / + to nudge, or tap Now while it plays.</p>
+      <div class="row"><span class="hint lab">Show early</span><input type="range" data-k="st.lead" min="0" max="1" step="0.05" aria-label="Show each line early"><span class="val" data-v="st.lead" data-f="s"></span></div>
+      <div id="rows"></div>
+    </div>
+    <div class="tp hide" id="tp-style"><div id="styleTab"></div></div>
+    <div class="tp hide" id="tp-sound">
+      <label class="f">Voice volume</label>
+      <div class="row"><input type="range" data-k="snd.voice" min="0" max="2" step="0.05" aria-label="Voice volume"><span class="val" data-v="snd.voice" data-f="%"></span></div>
+      <div class="needbg">
+        <label class="f">Music volume</label>
+        <div class="row"><input type="range" data-k="snd.music" min="0" max="1.5" step="0.05" aria-label="Music volume"><span class="val" data-v="snd.music" data-f="%"></span></div>
+        <label class="f">Music timing <span class="hint">— slide if the music and your voice don't line up</span></label>
+        <div class="row"><input type="range" data-k="snd.off" min="-1" max="1" step="0.02" aria-label="Music timing"><span class="val" data-v="snd.off" data-f="ms"></span></div>
+      </div>
+      <p class="hint" id="noBg">No backing track on this take — add one on the first screen before recording.</p>
+      <label class="f">Reverb <span class="hint">— room / hall sound</span></label>
+      <div class="row"><input type="range" data-k="snd.rev" min="0" max="1" step="0.05" aria-label="Reverb"><span class="val" data-v="snd.rev" data-f="%"></span></div>
+      <label class="f">Echo</label>
+      <div class="row"><input type="range" data-k="snd.echo" min="0" max="1" step="0.05" aria-label="Echo"><span class="val" data-v="snd.echo" data-f="%"></span></div>
+    </div>
+    <div class="tp hide" id="tp-look">
+      <label class="f">Title card at the start</label>
+      <div class="seg">
+        <label><input type="radio" name="lk-title" data-k="look.title" value="true">On</label>
+        <label><input type="radio" name="lk-title" data-k="look.title" value="false">Off</label>
+      </div>
+      <div id="titleRows">
+        <label class="f" for="t1">Big line</label><input type="text" id="t1" data-k="look.t1" placeholder="Song name">
+        <label class="f" for="t2">Small line <span class="hint">— optional</span></label><input type="text" id="t2" data-k="look.t2" placeholder="Singer name">
+        <div class="row"><span class="hint lab">Show for</span><input type="range" data-k="look.tdur" min="1" max="8" step="0.5" aria-label="Title card length"><span class="val" data-v="look.tdur" data-f="s"></span></div>
+      </div>
+      <label class="f">Colour filter</label>
+      <div class="seg wrap">
+        <label><input type="radio" name="lk-pre" data-k="look.preset" value="normal">Normal</label>
+        <label><input type="radio" name="lk-pre" data-k="look.preset" value="warm">Warm</label>
+        <label><input type="radio" name="lk-pre" data-k="look.preset" value="cool">Cool</label>
+        <label><input type="radio" name="lk-pre" data-k="look.preset" value="vivid">Vivid</label>
+        <label><input type="radio" name="lk-pre" data-k="look.preset" value="vintage">Vintage</label>
+        <label><input type="radio" name="lk-pre" data-k="look.preset" value="matte">Matte</label>
+        <label><input type="radio" name="lk-pre" data-k="look.preset" value="bw">Black &amp; white</label>
+      </div>
+      <label class="f">Brightness</label>
+      <div class="row"><input type="range" data-k="look.br" min="50" max="150" step="1" aria-label="Brightness"><span class="val" data-v="look.br" data-f="p"></span></div>
+      <label class="f">Contrast</label>
+      <div class="row"><input type="range" data-k="look.ct" min="50" max="150" step="1" aria-label="Contrast"><span class="val" data-v="look.ct" data-f="p"></span></div>
+      <label class="f">Colour strength</label>
+      <div class="row"><input type="range" data-k="look.sa" min="0" max="200" step="1" aria-label="Saturation"><span class="val" data-v="look.sa" data-f="p"></span></div>
+      <label class="f">Dark edges (vignette)</label>
+      <div class="seg">
+        <label><input type="radio" name="lk-vig" data-k="look.vig" value="false">Off</label>
+        <label><input type="radio" name="lk-vig" data-k="look.vig" value="true">On</label>
+      </div>
+      <p class="hint" id="noFilter">This browser can't apply brightness or contrast to video yet; colour tints still work.</p>
+    </div>
+  </div>
+  <div class="efoot"><button class="go" id="saveBtn" type="button">Save final video</button></div>
+</section>
+
+<style>
+#busy{position:fixed;inset:0;z-index:30;background:#000b;display:grid;place-items:center;padding:24px}
+.bx{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:360px;width:100%;text-align:center}
+.bx b{font-size:20px}
+.bx p{color:var(--dim);font-size:14px;margin:6px 0 14px}
+.bar{height:8px;border-radius:4px;background:#fff2;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;width:0;background:var(--red)}
+#done{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+#done h2{font-size:22px;margin:0 0 10px}
+#done video{flex:1;width:100%;min-height:0;background:#000;border-radius:14px;object-fit:contain}
 .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
 .acts a,.acts button{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;font-weight:600;text-decoration:none;color:var(--ink)}
 .acts .pri{background:var(--red);border-color:var(--red);color:#fff}
 #revInfo{font-size:13px;color:var(--dim);margin-top:8px}
 </style>
-<section id="review" class="hide">
-  <h2>Your take</h2>
-  <video id="play" controls playsinline></video>
+<div id="busy" class="hide"><div class="bx">
+  <b>Making your video…</b>
+  <p>It plays through once while saving. Keep this screen open and on.</p>
+  <div class="bar"><i id="busyBar"></i></div>
+  <button id="cancelExp" class="small" type="button">Cancel</button>
+</div></div>
+<section id="done" class="hide">
+  <h2>Your video is ready</h2>
+  <video id="fin" controls playsinline></video>
   <div class="acts">
     <a id="dl" class="pri" href="#">Download video</a>
     <button id="shareBtn" type="button" class="hide">Share</button>
-    <button id="retake" type="button">Record again</button>
+    <button id="backEdit" type="button">Back to editing</button>
+    <button id="newTake" type="button">New take</button>
   </div>
   <div id="revInfo"></div>
 </section>
 
 <video id="cam" playsinline muted autoplay style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0"></video>
+<video id="srcV" playsinline preload="auto" style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0"></video>
 
 <script>
 {
@@ -212,69 +379,150 @@ const SAMPLE=`আকাশ জুড়ে মেঘের খেলা
 ফিরবে কবে, বলো তুমি
 পথের ধারে প্রদীপ জ্বেলে
 থাকব আমি দুয়ার খুলে`;
-const S={lines:[],idx:0,burn:true,sty:'three',pos:'bottom',size:6.5,ar:'9:16',mode:'tap',pace:4,facing:'user',mirror:true,timing:[],title:''};
-let stream=null,actx=null,dest=null,micNode=null,micGain=null,analyser=null,bgEl=new Audio(),bgNode=null,bgGain=null,bgURL=null;
-let rec=null,chunks=[],recOn=false,t0=0,taps=[],raf=0,wake=null,lastBlob=null,lastURL=null,counting=false;
-const cv=$('cv'),ctx=cv.getContext('2d'),cam=$('cam');
-const FONT='"Hind Siliguri","Noto Sans Bengali",sans-serif';
+const FONTS=[['Hind Siliguri',700],['Noto Serif Bengali',700],['Baloo Da 2',700],['Anek Bangla',700],['Atma',700],['Mina',700],['Tiro Bangla',400],['Galada',400]];
+const PRE={normal:{f:'',t:null},warm:{f:'sepia(.18) saturate(1.2)',t:['#ff9a3c',.32]},cool:{f:'saturate(.92)',t:['#3c8dff',.34]},vivid:{f:'saturate(1.45) contrast(1.08)',t:null},vintage:{f:'sepia(.45) contrast(.92) brightness(1.04)',t:['#f2c58a',.28]},matte:{f:'contrast(.84) brightness(1.07) saturate(.82)',t:['#8a99a8',.16]},bw:{f:'grayscale(1) contrast(1.12)',t:null}};
+const S={lines:[],idx:0,ar:'9:16',mode:'tap',pace:4,facing:'user',mirror:true,timing:[],title:''};
+const St={show:true,sty:'three',pos:'bottom',size:6.5,font:'Hind Siliguri',color:'#ffffff',kara:false,hi:'#ffd27a',bg:'box',bgc:'#000000',bga:0.45,tr:'fade',trd:0.35,lead:0.3};
+const Snd={voice:1,music:0.6,rev:0.15,echo:0,off:0};
+const Look={title:true,t1:'',t2:'',tdur:3,preset:'normal',br:100,ct:100,sa:100,vig:false};
+const M={s:S,st:St,snd:Snd,look:Look};
+
+/* font chips and swatches are built before binding */
+$('fontBox').innerHTML=FONTS.map(([n])=>`<label style="font-family:'${n}',sans-serif"><input type="radio" name="st-font" data-k="st.font" value="${n}">আমার গান</label>`).join('');
+document.querySelectorAll('.sw').forEach(b=>{b.innerHTML=b.dataset.cs.split(',').map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('');
+  b.addEventListener('click',e=>{const c=e.target.dataset?.c;if(!c)return;const inp=$(b.dataset.for);inp.value=c;inp.dispatchEvent(new Event('input'))})});
 
 /* ---------- saved settings ---------- */
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){Object.assign(S,d.s||{});$('lyr').value=d.text??SAMPLE;$('title').value=d.s?.title||'';return}}catch(e){}$('lyr').value=SAMPLE}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({text:$('lyr').value,s:{burn:S.burn,sty:S.sty,pos:S.pos,size:S.size,ar:S.ar,mode:S.mode,pace:S.pace,mirror:S.mirror,timing:S.timing,title:S.title}}))}catch(e){}}
-function setRadio(n,v){const el=document.querySelector(`input[name=${n}][value="${v}"]`);if(el)el.checked=true}
-function radio(n){return document.querySelector(`input[name=${n}]:checked`)?.value}
-
+function load(){
+  let text=SAMPLE;
+  try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){
+    if(typeof d.text==='string')text=d.text;const s=d.s||{};
+    for(const k of['ar','mode','pace','mirror','timing','title'])if(s[k]!==undefined)S[k]=s[k];
+    if(s.sty)St.sty=s.sty;if(s.pos)St.pos=s.pos;if(s.size)St.size=s.size;if(s.burn===false)St.show=false;
+    Object.assign(St,d.st||{});Object.assign(Snd,d.snd||{});Object.assign(Look,d.look||{});
+  }}catch(e){}
+  $('lyr').value=text;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({text:$('lyr').value,s:{ar:S.ar,mode:S.mode,pace:S.pace,mirror:S.mirror,timing:S.timing,title:S.title},st:St,snd:Snd,look:Look}))}catch(e){}}
 load();
-setRadio('burn',S.burn?'1':'0');setRadio('sty',S.sty);setRadio('pos',S.pos);setRadio('ar',S.ar);
-$('size').value=S.size;$('pace').value=S.pace;
-if(S.mode==='follow'&&!S.timing.length)S.mode='tap';setRadio('mode',S.mode);
+if(S.mode==='follow'&&!S.timing.length)S.mode='tap';
 
-function syncSetup(){
-  $('sizeV').textContent=$('size').value;
-  $('paceV').textContent=$('pace').value+' s';
-  $('bgVolV').textContent=Math.round($('bgVol').value*100)+'%';
-  const m=radio('mode');
-  $('paceRow').style.display=m==='auto'?'flex':'none';
+const fields=[...document.querySelectorAll('[data-k]')];
+const keyOf=el=>{const [o,k]=el.dataset.k.split('.');return [M[o],k]};
+function populate(){for(const el of fields){const [o,k]=keyOf(el),v=o[k];if(el.type==='radio')el.checked=String(v)===el.value;else el.value=v}labels();vis()}
+for(const el of fields){
+  el.addEventListener(el.type==='radio'?'change':'input',()=>{
+    const [o,k]=keyOf(el);let v;
+    if(el.type==='radio'){if(!el.checked)return;v=el.value==='true'?true:el.value==='false'?false:el.value}
+    else if(el.type==='range')v=+el.value;else v=el.value;
+    o[k]=v;changed(el.dataset.k);
+  });
+}
+function labels(){for(const el of document.querySelectorAll('[data-v]')){const [o,k]=el.dataset.v.split('.'),v=M[o][k],f=el.dataset.f;
+  el.textContent=f==='%'?Math.round(v*100)+'%':f==='p'?Math.round(v)+'%':f==='s'?v+' s':f==='ms'?(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)+' s':v}}
+function vis(){
+  const sh=(id,on)=>{const el=$(id);if(el)el.style.display=on?'':'none'};
+  sh('hiRow',St.kara);sh('bgRows',St.bg!=='none');sh('trdRow',St.tr!=='none');sh('titleRows',Look.title);sh('paceRow',S.mode==='auto');
+  const hb=!!(E&&E.hasBg);document.querySelectorAll('.needbg').forEach(x=>x.style.display=hb?'':'none');sh('noBg',!hb);
+  sh('noFilter',!('filter' in ectx));
   $('followOpt').disabled=!S.timing.length;
-  $('modeHint').textContent=m==='tap'?'Tap › (or the right side of the video) as you reach each line. Your taps are saved so the next take can follow them.'
-    :m==='auto'?'Lines move on by themselves at this many seconds each, starting when recording starts.'
-    :`Replays the ${S.timing.length} line changes you tapped in your last take, timed from the start.`;
+  $('modeHint').textContent=S.mode==='tap'?'Tap › (or the right side of the video) as you reach each line. You can fine-tune the timing after recording.'
+    :S.mode==='auto'?'Lines move on by themselves at this many seconds each, from the moment recording starts.'
+    :`Replays the ${S.timing.length} line changes from your last take, timed from the start.`;
   $('sampleNote').style.display=$('lyr').value.trim()===SAMPLE.trim()?'block':'none';
 }
-document.querySelectorAll('#setup input,#setup textarea').forEach(el=>el.addEventListener('input',syncSetup));
-syncSetup();
+function changed(k){labels();vis();save();if(k==='st.font')ensureFonts();if(k.startsWith('snd.')){applyAudio();if(k==='snd.off'&&ePlaying)startMusic(srcV.currentTime)}}
+$('lyr').addEventListener('input',()=>{vis();save()});
+
+/* ---------- audio ---------- */
+let stream=null,actx=null,recDest=null,mixDest=null,micNode=null,micGain=null,analyser=null;
+const bgEl=new Audio();let bgNode=null,bgGain=null,bgURL=null;
+let srcNode=null,voiceG=null,wetG=null,echoG=null;
+function makeIR(sec){const r=actx.sampleRate,n=Math.floor(r*sec),b=actx.createBuffer(2,n,r);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}return b}
+function applyAudio(){if(voiceG){voiceG.gain.value=Snd.voice;wetG.gain.value=Snd.rev*0.9;echoG.gain.value=Snd.echo*0.55}if(bgGain)bgGain.gain.value=Snd.music}
+function buildGraph(){
+  if(srcNode||!actx)return;
+  srcNode=actx.createMediaElementSource(srcV);voiceG=actx.createGain();const master=actx.createGain();
+  const conv=actx.createConvolver();conv.buffer=makeIR(2.4);wetG=actx.createGain();
+  const dl=actx.createDelay(1);dl.delayTime.value=0.32;const fb=actx.createGain();fb.gain.value=0.35;echoG=actx.createGain();
+  srcNode.connect(voiceG);voiceG.connect(master);voiceG.connect(conv);conv.connect(wetG);wetG.connect(master);
+  voiceG.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(echoG);echoG.connect(master);
+  master.connect(actx.destination);master.connect(mixDest);
+}
 
 $('bg').addEventListener('change',e=>{
   const f=e.target.files[0];if(!f)return;
-  if(bgURL)URL.revokeObjectURL(bgURL);bgURL=URL.createObjectURL(f);bgEl.src=bgURL;
-  $('bgClear').classList.remove('hide');$('bgVolRow').style.display='flex';
+  if(bgURL)URL.revokeObjectURL(bgURL);bgURL=URL.createObjectURL(f);bgEl.src=bgURL;$('bgClear').classList.remove('hide');
 });
-$('bgClear').addEventListener('click',()=>{bgEl.removeAttribute('src');bgEl.load();if(bgURL)URL.revokeObjectURL(bgURL);bgURL=null;$('bg').value='';$('bgClear').classList.add('hide');$('bgVolRow').style.display='none'});
-$('bgVol').addEventListener('input',()=>{if(bgGain)bgGain.gain.value=+$('bgVol').value});
+$('bgClear').addEventListener('click',()=>{bgEl.removeAttribute('src');bgEl.load();if(bgURL)URL.revokeObjectURL(bgURL);bgURL=null;$('bg').value='';$('bgClear').classList.add('hide')});
+
+/* ---------- fonts and lyric drawing (shared by the live stage and the editor) ---------- */
+const curFont=()=>FONTS.find(x=>x[0]===St.font)||FONTS[0];
+function ensureFonts(){const [n,w]=curFont();return Promise.all([w,w===700?500:400].map(x=>document.fonts.load(`${x} 40px "${n}"`,'আমার গান Ab').catch(()=>{})))}
+function fnt(fs,cur){const [n,w]=curFont();return `${cur?w:(w===700?500:400)} ${fs}px "${n}","Hind Siliguri",sans-serif`}
+function rgba(h,a){const n=parseInt(String(h).slice(1),16)||0;return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
+function wrap(c,text,maxW){const out=[];let cur='';for(const w of String(text).split(/\s+/)){const t=cur?cur+' '+w:w;if(c.measureText(t).width>maxW&&cur){out.push(cur);cur=w}else cur=t}if(cur)out.push(cur);return out.length?out:['']}
+function layout(c,i,W){
+  const L=S.lines,base=W*St.size/100,items=[],rows=[];
+  if(St.sty==='three'&&L[i-1]!=null)items.push([L[i-1],0]);items.push([L[i]||'',1]);if(St.sty==='three'&&L[i+1]!=null)items.push([L[i+1],0]);
+  for(const [t,cur] of items){const fs=cur?base:base*0.72;c.font=fnt(fs,cur);for(const l of wrap(c,t,W*0.86))rows.push({l,fs,cur,w:c.measureText(l).width})}
+  return {rows,base,total:rows.reduce((s,r)=>s+r.fs*1.4,0)};
+}
+function yOf(total,W,H,base){const pad=base*0.45;return St.pos==='top'?H*0.08+pad:St.pos==='middle'?(H-total)/2:H*(H>W?0.84:0.9)-total-pad}
+function bgDraw(c,W,y,h,a,base){
+  const al=St.bga*a;if(al<=0)return;c.save();
+  if(St.bg==='box'){c.fillStyle=rgba(St.bgc,al);c.beginPath();const x=W*0.04,w=W*0.92;c.roundRect?c.roundRect(x,y,w,h,base*0.5):c.rect(x,y,w,h);c.fill()}
+  else if(St.bg==='band'){c.fillStyle=rgba(St.bgc,al);c.fillRect(0,y,W,h)}
+  else{const e=base*2.2,g=c.createLinearGradient(0,y-e,0,y+h+e);g.addColorStop(0,rgba(St.bgc,0));g.addColorStop(.3,rgba(St.bgc,al));g.addColorStop(.7,rgba(St.bgc,al));g.addColorStop(1,rgba(St.bgc,0));c.fillStyle=g;c.fillRect(0,y-e,W,h+e*2)}
+  c.restore();
+}
+function drawBlock(c,blk,y,a,fill,W){
+  c.textAlign='center';c.textBaseline='middle';
+  let left=fill==null?0:fill*blk.rows.filter(r=>r.cur).reduce((s,r)=>s+r.w,0);
+  for(const r of blk.rows){
+    const lh=r.fs*1.4,cy=y+lh/2;c.font=fnt(r.fs,r.cur);
+    c.globalAlpha=a*(r.cur?1:0.55);c.shadowColor='rgba(0,0,0,.65)';c.shadowBlur=r.fs*0.18;c.fillStyle=St.color;c.fillText(r.l,W/2,cy);
+    if(r.cur&&fill!=null){if(left>0){c.save();c.shadowBlur=0;c.beginPath();c.rect(W/2-r.w/2-2,y,Math.min(left,r.w)+2,lh);c.clip();c.fillStyle=St.hi;c.fillText(r.l,W/2,cy);c.restore()}left-=r.w}
+    y+=lh;
+  }
+  c.globalAlpha=1;c.shadowBlur=0;
+}
+function drawLyrics(c,W,H,idx,from,p,fill){
+  if(!S.lines.length)return;
+  if(St.tr==='none'||from===idx)p=1;
+  const inc=layout(c,idx,W),out=(p<1&&from>=0)?layout(c,from,W):null,base=inc.base,pad=base*0.45,sl=St.tr==='slide'?base*0.8:0;
+  if(St.bg!=='none'){const h=out?out.total+(inc.total-out.total)*p:inc.total;bgDraw(c,W,yOf(h,W,H,base)-pad,h+pad*2,out?1:p,base)}
+  if(out)drawBlock(c,out,yOf(out.total,W,H,base)-sl*p,1-p,null,W);
+  drawBlock(c,inc,yOf(inc.total,W,H,base)+sl*(1-p),p,fill,W);
+}
 
 /* ---------- lock & camera ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d'),ov=$('ov'),octx=ov.getContext('2d'),cam=$('cam');
+const srcV=$('srcV'),ecv=$('ecv'),ectx=ecv.getContext('2d');
+let rec=null,chunks=[],recOn=false,t0=0,taps=[],env=[],recDur=0,takeBgOff=0,raf=0,wake=null,counting=false,liveFrom=-1,liveAt=0;
+let E=null;
+
 $('lockBtn').addEventListener('click',async()=>{
   $('setupErr').textContent='';
   const lines=$('lyr').value.split('\n').map(s=>s.trim()).filter(Boolean);
   if(!lines.length){$('setupErr').textContent='Add at least one line of lyrics first.';return}
-  Object.assign(S,{lines,idx:0,burn:radio('burn')==='1',sty:radio('sty'),pos:radio('pos'),ar:radio('ar'),mode:radio('mode'),size:+$('size').value,pace:+$('pace').value,title:$('title').value.trim()});
-  save();
+  S.lines=lines;S.idx=0;S.title=$('title').value.trim();Look.t1=S.title;save();
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$('setupErr').textContent='This browser can’t record here. Open the page from an https link in Chrome (Android) or Safari (iPhone).';return}
   try{
-    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
-    await actx.resume();
-    if(!dest){dest=actx.createMediaStreamDestination();micGain=actx.createGain();analyser=actx.createAnalyser();analyser.fftSize=512;micGain.connect(dest);micGain.connect(analyser)}
-    if(bgEl.src&&!bgNode){bgNode=actx.createMediaElementSource(bgEl);bgGain=actx.createGain();bgNode.connect(bgGain);bgGain.connect(dest);bgGain.connect(actx.destination)}
-    if(bgGain)bgGain.gain.value=+$('bgVol').value;
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();await actx.resume();
+    if(!recDest){recDest=actx.createMediaStreamDestination();mixDest=actx.createMediaStreamDestination();micGain=actx.createGain();analyser=actx.createAnalyser();analyser.fftSize=512;micGain.connect(recDest);micGain.connect(analyser)}
+    if(bgEl.src&&!bgNode){bgNode=actx.createMediaElementSource(bgEl);bgGain=actx.createGain();bgNode.connect(bgGain);bgGain.connect(actx.destination);bgGain.connect(mixDest)}
+    applyAudio();
   }catch(e){}
-  $('setup').classList.add('hide');$('stage').classList.remove('hide');
-  $('stTitle').textContent=S.title||'Untitled song';
-  try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
-  try{await document.fonts.load(`700 40px ${FONT}`)}catch(e){}
-  fit();renderTele();await openCam();
-  cancelAnimationFrame(raf);loop();
+  $('setup').classList.add('hide');showStage();
+  try{await ensureFonts()}catch(e){}
 });
-
+async function showStage(){
+  $('stage').classList.remove('hide');$('stTitle').textContent=S.title||'Untitled song';
+  try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
+  S.idx=0;liveFrom=-1;liveAt=performance.now();updLnum();fit();await openCam();
+  cancelAnimationFrame(raf);loop();
+}
 async function openCam(){
   $('camErr').classList.add('hide');
   if(stream)stream.getTracks().forEach(t=>t.stop());
@@ -290,155 +538,295 @@ async function openCam(){
   cam.srcObject=stream;try{await cam.play()}catch(e){}
   if(actx&&stream.getAudioTracks().length){try{micNode?.disconnect()}catch(e){}micNode=actx.createMediaStreamSource(stream);micNode.connect(micGain)}
 }
+function stopCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null}
+function dims(){const [a,b]=S.ar.split(':').map(Number);return a>b?[1280,720]:a===b?[1080,1080]:[720,1280]}
+function fitBox(frame,area,W,H){const AW=area.clientWidth,AH=area.clientHeight,r=W/H;let w=AW,h=AW/r;if(h>AH){h=AH;w=AH*r}frame.style.width=w+'px';frame.style.height=h+'px'}
+function fit(){const [W,H]=dims();cv.width=ov.width=W;cv.height=ov.height=H;fitBox($('frame'),$('area'),W,H)}
+addEventListener('resize',()=>{if(!$('stage').classList.contains('hide'))fitBox($('frame'),$('area'),cv.width,cv.height);if(!$('editor').classList.contains('hide'))fitBox($('eframe'),$('pv'),ecv.width,ecv.height)});
 
-function fit(){
-  const [a,b]=S.ar.split(':').map(Number);
-  cv.width=a>b?1280:a===b?1080:720;cv.height=a>b?720:a===b?1080:1280;
-  const ar=$('area'),W=ar.clientWidth,H=ar.clientHeight,r=a/b;
-  let w=W,h=W/r;if(h>H){h=H;w=H*r}
-  $('frame').style.width=w+'px';$('frame').style.height=h+'px';
-  $('tele').style.fontSize=(w*S.size/100)+'px';
-}
-addEventListener('resize',()=>{if(!$('stage').classList.contains('hide'))fit()});
-
-/* ---------- lyrics ---------- */
-function visible(){
-  const L=S.lines,i=S.idx,out=[];
-  if(S.sty==='three'&&L[i-1])out.push([L[i-1],0]);
-  out.push([L[i]||'',1]);
-  if(S.sty==='three'&&L[i+1])out.push([L[i+1],0]);
-  return out;
-}
-function renderTele(){
-  const t=$('tele');t.style.display=S.burn?'none':'flex';
-  t.style.top=S.pos==='top'?'14%':S.pos==='middle'?'50%':'auto';
-  t.style.bottom=S.pos==='bottom'?'24%':'auto';
-  t.style.transform=S.pos==='middle'?'translateY(-50%)':'none';
-  t.replaceChildren(...visible().map(([txt,c])=>{const d=document.createElement('div');d.className=c?'cur':'oth';d.textContent=txt;return d}));
-  $('lnum').textContent=`Line ${S.idx+1} of ${S.lines.length}`;
-}
-function setIdx(i,byTap){
-  i=Math.max(0,Math.min(S.lines.length-1,i));
-  if(i===S.idx)return;S.idx=i;
-  if(recOn&&byTap&&S.mode==='tap')taps.push([Math.round(performance.now()-t0),i]);
-  renderTele();
-}
-function wrap(text,maxW){
-  const words=text.split(/\s+/),out=[];let cur='';
-  for(const w of words){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxW&&cur){out.push(cur);cur=w}else cur=t}
-  if(cur)out.push(cur);return out;
-}
-function drawLyrics(){
-  const W=cv.width,H=cv.height,base=W*S.size/100,maxW=W*0.86,rows=[];
-  for(const [txt,c] of visible()){
-    const fs=c?base:base*0.72;ctx.font=`${c?700:600} ${fs}px ${FONT}`;
-    for(const l of wrap(txt,maxW))rows.push({l,fs,c});
-  }
-  const total=rows.reduce((s,r)=>s+r.fs*1.38,0),pad=base*0.45;
-  let y=S.pos==='top'?H*0.1:S.pos==='middle'?(H-total)/2:H*0.9-total-pad*2;
-  if(S.pos==='bottom'&&H>W)y=H*0.82-total;
-  ctx.fillStyle='rgba(0,0,0,.42)';
-  const bx=W*0.04,bw=W*0.92,by=y-pad,bh=total+pad*2,rr=base*0.5;
-  ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,bw,bh,rr):ctx.rect(bx,by,bw,bh);ctx.fill();
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=base*0.25;
-  for(const r of rows){
-    const lh=r.fs*1.38;ctx.font=`${r.c?700:600} ${r.fs}px ${FONT}`;
-    ctx.fillStyle=r.c?'#ffffff':'rgba(255,255,255,.55)';
-    ctx.fillText(r.l,W/2,y+lh/2);y+=lh;
-  }
-  ctx.shadowBlur=0;
+function updLnum(){$('lnum').textContent=`Line ${S.idx+1} of ${S.lines.length}`}
+function setIdx(i){
+  i=Math.max(0,Math.min(S.lines.length-1,i));if(i===S.idx)return;
+  liveFrom=S.idx;liveAt=performance.now();S.idx=i;
+  if(recOn)taps.push([(performance.now()-t0)/1000,i]);updLnum();
 }
 
-/* ---------- draw loop ---------- */
+/* ---------- live stage loop ---------- */
 const buf=new Uint8Array(512);
 function loop(){
   const W=cv.width,H=cv.height;
   ctx.fillStyle='#111';ctx.fillRect(0,0,W,H);
   if(cam.readyState>=2&&cam.videoWidth){
     const vw=cam.videoWidth,vh=cam.videoHeight,sc=Math.max(W/vw,H/vh),dw=vw*sc,dh=vh*sc;
-    ctx.save();if(S.mirror){ctx.translate(W,0);ctx.scale(-1,1)}
-    ctx.drawImage(cam,(W-dw)/2,(H-dh)/2,dw,dh);ctx.restore();
+    ctx.save();if(S.mirror){ctx.translate(W,0);ctx.scale(-1,1)}ctx.drawImage(cam,(W-dw)/2,(H-dh)/2,dw,dh);ctx.restore();
   }
+  let rms=0;
+  if(analyser){analyser.getByteTimeDomainData(buf);let s=0,m=0;for(const v of buf){const d=v-128;s+=d*d;if(Math.abs(d)>m)m=Math.abs(d)}rms=Math.sqrt(s/buf.length)/128;$('meter').style.width=Math.min(100,m/1.1)+'%'}
   if(recOn){
-    const el=performance.now()-t0;
+    const el=performance.now()-t0;env.push([el/1000,rms]);
     if(S.mode==='auto')setIdx(Math.floor(el/1000/S.pace));
     else if(S.mode==='follow'){let k=S.timing[0]?.[1]||0;for(const [t,i] of S.timing){if(t<=el)k=i;else break}setIdx(k)}
     const s=Math.floor(el/1000);$('timer').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
   }
-  if(S.burn)drawLyrics();
-  if(analyser){analyser.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));$('meter').style.width=Math.min(100,m/1.1)+'%'}
+  octx.clearRect(0,0,W,H);
+  drawLyrics(octx,W,H,S.idx,liveFrom,Math.min(1,(performance.now()-liveAt)/1000/St.trd),null);
   raf=requestAnimationFrame(loop);
 }
 
-/* ---------- recording ---------- */
+/* ---------- recording (clean video + voice only) ---------- */
 function pickType(){
   for(const t of['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])
     if(MediaRecorder.isTypeSupported?.(t))return t;
   return '';
 }
+function newRecorder(tracks,vbr){const type=pickType();try{return new MediaRecorder(new MediaStream(tracks),type?{mimeType:type,videoBitsPerSecond:vbr,audioBitsPerSecond:192000}:{})}catch(e){return new MediaRecorder(new MediaStream(tracks))}}
 async function startRec(){
   if(recOn||counting||!stream)return;
   counting=true;$('recBtn').disabled=true;
   if(S.mode!=='tap')setIdx(0);
   for(const n of[3,2,1]){$('count').textContent=n;$('count').classList.remove('hide');await new Promise(r=>setTimeout(r,900))}
   $('count').classList.add('hide');counting=false;$('recBtn').disabled=false;
-  const tracks=[...cv.captureStream(30).getVideoTracks()];
-  if(dest)tracks.push(...dest.stream.getAudioTracks());else tracks.push(...stream.getAudioTracks());
-  const type=pickType();chunks=[];
-  try{rec=new MediaRecorder(new MediaStream(tracks),type?{mimeType:type,videoBitsPerSecond:5e6,audioBitsPerSecond:192000}:{})}
-  catch(e){rec=new MediaRecorder(new MediaStream(tracks))}
+  const tracks=[...cv.captureStream(30).getVideoTracks(),...(recDest?recDest.stream.getAudioTracks():stream.getAudioTracks())];
+  rec=newRecorder(tracks,5e6);chunks=[];
   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  rec.onstop=finish;
-  rec.start(1000);t0=performance.now();taps=[[0,S.idx]];recOn=true;
-  if(bgEl.src){bgEl.currentTime=0;bgEl.play().catch(()=>{})}
+  rec.onstop=()=>openEditor(new Blob(chunks,{type:rec.mimeType||chunks[0]?.type||'video/webm'}));
+  rec.start(1000);t0=performance.now();taps=[[0,S.idx]];env=[];takeBgOff=0;recOn=true;
+  if(bgEl.src){bgEl.currentTime=0;const onP=()=>{takeBgOff=Math.max(0,(performance.now()-t0)/1000-bgEl.currentTime);bgEl.removeEventListener('playing',onP)};bgEl.addEventListener('playing',onP);bgEl.play().catch(()=>{})}
   $('recBtn').classList.add('on');$('recBtn').setAttribute('aria-label','Stop recording');
   $('timer').classList.add('rec');$('timer').textContent='0:00';
   $('editBtn').disabled=$('flipBtn').disabled=true;
 }
 function stopRec(){
-  if(!recOn)return;recOn=false;rec.stop();bgEl.pause();
-  if(S.mode==='tap'&&taps.length>1){S.timing=taps;save()}
+  if(!recOn)return;recOn=false;recDur=(performance.now()-t0)/1000;rec.stop();bgEl.pause();
+  if(S.mode==='tap'&&taps.length>1){S.timing=taps.map(([t,i])=>[Math.round(t*1000),i]);save()}
   $('recBtn').classList.remove('on');$('recBtn').setAttribute('aria-label','Start recording');
   $('timer').classList.remove('rec');$('timer').textContent='Locked';
   $('editBtn').disabled=$('flipBtn').disabled=false;
 }
-function finish(){
-  const type=rec.mimeType||chunks[0]?.type||'video/webm';
-  lastBlob=new Blob(chunks,{type});
-  if(lastURL)URL.revokeObjectURL(lastURL);lastURL=URL.createObjectURL(lastBlob);
-  const ext=type.includes('mp4')?'mp4':'webm';
-  const name=((S.title||'my-song').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'my-song')+'.'+ext;
-  $('play').src=lastURL;$('dl').href=lastURL;$('dl').download=name;$('dl').dataset.name=name;
-  $('revInfo').textContent=`${(lastBlob.size/1048576).toFixed(1)} MB · ${ext.toUpperCase()}`+(ext==='webm'?' · if an app won’t take WebM, Share usually converts it':'');
-  const file=new File([lastBlob],name,{type});
-  $('shareBtn').classList.toggle('hide',!(navigator.canShare&&navigator.canShare({files:[file]})));
-  $('review').classList.remove('hide');
-}
-$('shareBtn').addEventListener('click',async()=>{
-  try{await navigator.share({files:[new File([lastBlob],$('dl').dataset.name,{type:lastBlob.type})],title:S.title||'My song'})}catch(e){}
-});
-$('retake').addEventListener('click',()=>{$('play').pause();$('review').classList.add('hide');setIdx(0);S.idx=0;renderTele();syncSetup()});
 
-/* ---------- stage controls ---------- */
 $('recBtn').addEventListener('click',()=>recOn?stopRec():startRec());
-$('prevBtn').addEventListener('click',()=>setIdx(S.idx-1,true));
-$('nextBtn').addEventListener('click',()=>setIdx(S.idx+1,true));
-$('frame').addEventListener('click',e=>{const r=$('frame').getBoundingClientRect();setIdx(S.idx+(e.clientX-r.left<r.width/3?-1:1),true)});
+$('prevBtn').addEventListener('click',()=>setIdx(S.idx-1));
+$('nextBtn').addEventListener('click',()=>setIdx(S.idx+1));
+$('frame').addEventListener('click',e=>{const r=$('frame').getBoundingClientRect();setIdx(S.idx+(e.clientX-r.left<r.width/3?-1:1))});
 $('flipBtn').addEventListener('click',()=>{S.facing=S.facing==='user'?'environment':'user';S.mirror=S.facing==='user';save();openCam()});
 $('mirBtn').addEventListener('click',()=>{S.mirror=!S.mirror;save()});
 $('editBtn').addEventListener('click',()=>{
-  if(recOn)return;cancelAnimationFrame(raf);
-  if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
-  try{wake?.release()}catch(e){}
-  $('stage').classList.add('hide');$('setup').classList.remove('hide');syncSetup();
+  if(recOn)return;cancelAnimationFrame(raf);stopCam();try{wake?.release()}catch(e){}
+  $('styleHome').appendChild($('stylePanel'));
+  $('stage').classList.add('hide');$('setup').classList.remove('hide');populate();
 });
 addEventListener('keydown',e=>{
-  if($('stage').classList.contains('hide')||!$('review').classList.contains('hide'))return;
-  if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();setIdx(S.idx+1,true)}
-  else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();setIdx(S.idx-1,true)}
+  if($('stage').classList.contains('hide'))return;
+  if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();setIdx(S.idx+1)}
+  else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();setIdx(S.idx-1)}
   else if(e.key==='r'||e.key==='Enter'){recOn?stopRec():startRec()}
 });
-document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&!$('stage').classList.contains('hide')){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}});
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&(!$('stage').classList.contains('hide')||exporting)){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}});
+
+/* ---------- editor ---------- */
+let starts=[],tapStarts=[],eraf=0,ePlaying=false,musicTimer=0,lastRow=-1,exporting=false,cancelExp=false,erec=null,eChunks=[],finalURL=null,finalBlob=null;
+const PLAY='<svg width="20" height="20" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="#1d0d14"/></svg>',PAUSE='<svg width="20" height="20" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#1d0d14"/></svg>';
+const fmt=s=>{s=Math.max(0,s||0);return `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`};
+const fmtT=s=>{s=Math.max(0,s||0);return `${Math.floor(s/60)}:${(s%60).toFixed(1).padStart(4,'0')}`};
+function ppIcon(){$('pp').innerHTML=ePlaying?PAUSE:PLAY;$('pp').setAttribute('aria-label',ePlaying?'Pause':'Play')}
+
+async function loadSrc(url){
+  await new Promise(r=>{srcV.onloadedmetadata=()=>r();setTimeout(r,4000);srcV.src=url});
+  if(!isFinite(srcV.duration)){await new Promise(r=>{const h=()=>{if(isFinite(srcV.duration)){srcV.removeEventListener('durationchange',h);r()}};srcV.addEventListener('durationchange',h);srcV.currentTime=1e7;setTimeout(r,2500)})}
+  srcV.currentTime=0;
+}
+async function openEditor(blob){
+  cancelAnimationFrame(raf);stopCam();$('stage').classList.add('hide');
+  if(E?.url)URL.revokeObjectURL(E.url);
+  E={blob,url:URL.createObjectURL(blob),recDur,taps:taps.slice(),env,bgOff:takeBgOff,hasBg:!!bgEl.src,dur:recDur};
+  ecv.width=cv.width;ecv.height=cv.height;
+  buildGraph();applyAudio();
+  $('styleTab').appendChild($('stylePanel'));
+  $('editor').classList.remove('hide');populate();
+  fitBox($('eframe'),$('pv'),ecv.width,ecv.height);
+  await loadSrc(E.url);
+  if(isFinite(srcV.duration)&&srcV.duration>0)E.dur=srcV.duration;
+  starts=buildStarts();tapStarts=starts.slice();
+  $('seek').max=E.dur;$('syncMsg').textContent='Auto-sync moves each line to where your voice starts singing nearby. Tap a time to jump there, use − / + to nudge, or tap Now while it plays.';
+  renderRows();ePlaying=false;ppIcon();ensureFonts();
+  cancelAnimationFrame(eraf);eloop();
+}
+function buildStarts(){
+  const n=S.lines.length,d=E.dur,f=new Array(n).fill(null);
+  for(const [t,i] of E.taps)if(i<n&&f[i]==null)f[i]=t;
+  f[0]=0;let pv=0;
+  for(let i=1;i<n;i++)if(f[i]!=null){if(f[i]<=pv+0.05)f[i]=null;else pv=f[i]}
+  const known=[];f.forEach((t,i)=>{if(t!=null)known.push(i)});
+  for(let k=0;k<known.length-1;k++){const a=known[k],b=known[k+1];for(let i=a+1;i<b;i++)f[i]=f[a]+(f[b]-f[a])*(i-a)/(b-a)}
+  const L=known[known.length-1];
+  if(L<n-1){const rem=n-1-L,avail=Math.max(0.5,d-f[L]-0.5),g=Math.min(known.length>1?f[L]/L:4,avail/rem);for(let i=L+1;i<n;i++)f[i]=f[L]+g*(i-L)}
+  E.hasTaps=known.length>1;
+  return f.map(x=>+x.toFixed(2));
+}
+
+/* voice onsets: where singing starts after a pause */
+function onsets(){
+  const step=0.02,N=Math.ceil(E.dur/step)+1,a=new Float32Array(N);
+  for(const [t,r] of E.env){const k=Math.round(t/step);if(k>=0&&k<N&&r>a[k])a[k]=r}
+  let lv=0;for(let k=0;k<N;k++){if(a[k]===0)a[k]=lv;else lv=a[k]}
+  const s=new Float32Array(N),w=5;let acc=0;for(let k=0;k<N;k++){acc+=a[k];if(k>=w)acc-=a[k-w];s[k]=acc/Math.min(k+1,w)}
+  const so=Array.from(s).sort((x,y)=>x-y),lo=so[Math.floor(N*0.2)],hi=so[Math.floor(N*0.97)];
+  if(hi-lo<0.003)return [];
+  const thr=lo+(hi-lo)*0.28,minRun=Math.round(0.12/step),minQuiet=Math.round(0.25/step),out=[];
+  let below=1e9,run=0,cand=-1;
+  for(let k=0;k<N;k++){
+    if(s[k]>thr){if(cand<0){cand=k;run=0}run++;if(run===minRun&&below>=minQuiet)out.push(Math.max(0,cand*step-0.04))}
+    else{if(cand>=0){if(run>=minRun)below=0;cand=-1;run=0}below++}
+  }
+  return out;
+}
+function autoSync(){
+  const on=onsets(),n=S.lines.length;
+  if(on.length<2){$('syncMsg').textContent='Couldn’t hear clear phrase starts in this take (too quiet, or no pauses between lines). Nudge the lines by hand instead.';return}
+  let g=starts.slice();
+  if(!E.hasTaps){const a=on[0],b=on[on.length-1];g=g.map((_,i)=>a+(b-a)*i/Math.max(1,n-1))}
+  const res=g.slice();let matched=0;
+  const c0=on.find(t=>t<(n>1?g[1]-0.4:E.dur));if(c0!=null){res[0]=+c0.toFixed(2);matched++}
+  let prev=res[0];
+  for(let i=1;i<n;i++){
+    const win=E.hasTaps?1.6:Math.max(0.8,(g[Math.min(i+1,n-1)]-g[i-1])/2);let best=null,bd=1e9;
+    for(const t of on){if(t<=prev+0.4)continue;const dd=Math.abs(t-g[i]);if(dd<=win&&dd<bd){bd=dd;best=t}}
+    if(best!=null){res[i]=best;matched++}else res[i]=Math.max(g[i],prev+0.5);
+    res[i]=+res[i].toFixed(2);prev=res[i];
+  }
+  starts=res;renderRows();
+  $('syncMsg').textContent=`Matched ${matched} of ${n} lines to where your voice starts. Play it back and nudge any line that's off.`;
+}
+$('syncBtn').addEventListener('click',autoSync);
+$('resetBtn').addEventListener('click',()=>{starts=tapStarts.slice();renderRows();$('syncMsg').textContent='Back to the timing from your taps.'});
+
+function renderRows(){
+  $('rows').replaceChildren(...S.lines.map((l,i)=>{
+    const r=document.createElement('div');r.className='lr';r.dataset.i=i;
+    r.innerHTML=`<button type="button" class="tm" data-a="go" aria-label="Jump to line ${i+1}">${fmtT(starts[i])}</button><button type="button" data-a="m" aria-label="Earlier">−</button><button type="button" data-a="p" aria-label="Later">+</button><button type="button" class="now" data-a="now">Now</button><input class="lt" aria-label="Line ${i+1} text">`;
+    r.querySelector('input').value=l;return r;
+  }));
+  lastRow=-1;
+}
+$('rows').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const r=b.closest('.lr'),i=+r.dataset.i,a=b.dataset.a,n=starts.length;
+  if(a==='go'){srcV.currentTime=Math.max(0,starts[i]-St.lead-0.6);if(ePlaying)startMusic(srcV.currentTime);return}
+  let v=starts[i];if(a==='m')v-=0.1;else if(a==='p')v+=0.1;else if(a==='now')v=srcV.currentTime;
+  const lo=i>0?starts[i-1]+0.1:0,hi=i<n-1?starts[i+1]-0.1:E.dur;
+  starts[i]=+Math.min(hi,Math.max(lo,v)).toFixed(2);r.querySelector('.tm').textContent=fmtT(starts[i]);
+});
+$('rows').addEventListener('input',e=>{if(e.target.classList.contains('lt'))S.lines[+e.target.closest('.lr').dataset.i]=e.target.value});
+$('rows').addEventListener('change',e=>{if(e.target.classList.contains('lt')){$('lyr').value=S.lines.join('\n');save()}});
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
+  document.querySelectorAll('.tp').forEach(p=>p.classList.toggle('hide',p.id!=='tp-'+b.dataset.t));$('panel').scrollTop=0;
+}));
+
+function lyricState(t){
+  let c=0;for(let i=1;i<starts.length;i++){if(starts[i]-St.lead<=t)c=i;else break}
+  let from,p;
+  if(c===0){from=-1;p=Math.min(1,t/St.trd)}else{from=c-1;p=Math.min(1,Math.max(0,(t-(starts[c]-St.lead))/St.trd))}
+  const end=c+1<starts.length?starts[c+1]-St.lead:E.dur;
+  return {c,from,p,fill:Math.max(0,Math.min(1,(t-starts[c])/Math.max(0.4,end-starts[c])))};
+}
+function drawTitle(c,W,H,t){
+  const T=Look.tdur;if(t>T||(!Look.t1&&!Look.t2))return;
+  const a=Math.max(0,Math.min(1,t/0.4,(T-t)/0.6));if(a<=0)return;
+  c.save();c.globalAlpha=a;c.fillStyle='rgba(0,0,0,.4)';c.fillRect(0,0,W,H);
+  c.textAlign='center';c.textBaseline='middle';c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=W*0.02;
+  const b1=W*(W>H?0.06:0.095),b2=b1*0.5;
+  c.font=fnt(b1,true);const l1=Look.t1?wrap(c,Look.t1,W*0.84):[];
+  c.font=fnt(b2,false);const l2=Look.t2?wrap(c,Look.t2,W*0.8):[];
+  let y=H/2-(l1.length*b1*1.25+(l2.length?b2*0.7+l2.length*b2*1.35:0))/2;
+  c.fillStyle=St.color;c.font=fnt(b1,true);for(const l of l1){c.fillText(l,W/2,y+b1*0.62);y+=b1*1.25}
+  if(l2.length){y+=b2*0.7;c.font=fnt(b2,false);c.globalAlpha=a*0.85;for(const l of l2){c.fillText(l,W/2,y+b2*0.68);y+=b2*1.35}}
+  c.restore();
+}
+function eloop(){
+  const W=ecv.width,H=ecv.height,t=srcV.currentTime||0;
+  ectx.fillStyle='#000';ectx.fillRect(0,0,W,H);
+  if(srcV.readyState>=2){
+    const pr=PRE[Look.preset]||PRE.normal;
+    if('filter' in ectx)ectx.filter=`${pr.f} brightness(${Look.br/100}) contrast(${Look.ct/100}) saturate(${Look.sa/100})`.trim();
+    ectx.drawImage(srcV,0,0,W,H);if('filter' in ectx)ectx.filter='none';
+    if(pr.t){ectx.globalCompositeOperation='soft-light';ectx.fillStyle=rgba(pr.t[0],pr.t[1]);ectx.fillRect(0,0,W,H);ectx.globalCompositeOperation='source-over'}
+    if(Look.vig){const g=ectx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.3,W/2,H/2,Math.hypot(W,H)/2);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');ectx.fillStyle=g;ectx.fillRect(0,0,W,H)}
+  }
+  const L=lyricState(t);
+  if(St.show)drawLyrics(ectx,W,H,L.c,L.from,L.p,St.kara?L.fill:null);
+  if(Look.title)drawTitle(ectx,W,H,t);
+  if(L.c!==lastRow){const rows=$('rows').children;rows[lastRow]?.classList.remove('on');rows[L.c]?.classList.add('on');
+    if(ePlaying&&!$('tp-lyrics').classList.contains('hide')&&document.activeElement?.className!=='lt')rows[L.c]?.scrollIntoView({block:'nearest'});lastRow=L.c}
+  if(document.activeElement!==$('seek'))$('seek').value=t;
+  $('tcur').textContent=`${fmt(t)} / ${fmt(E.dur)}`;
+  if(ePlaying&&E.hasBg&&!bgEl.paused){const want=t-(E.bgOff+Snd.off);if(want>0&&Math.abs(bgEl.currentTime-want)>0.15)bgEl.currentTime=want}
+  if(exporting){$('busyBar').style.width=Math.min(100,t/E.dur*100)+'%';if(t>=E.dur+0.5)finishExport()}
+  eraf=requestAnimationFrame(eloop);
+}
+function startMusic(t){
+  stopMusic();if(!E?.hasBg||!bgEl.src)return;
+  const mt=t-(E.bgOff+Snd.off);
+  if(mt>=0){try{bgEl.currentTime=mt}catch(e){}bgEl.play().catch(()=>{})}
+  else{try{bgEl.currentTime=0}catch(e){}musicTimer=setTimeout(()=>bgEl.play().catch(()=>{}),-mt*1000)}
+}
+function stopMusic(){clearTimeout(musicTimer);bgEl.pause()}
+async function play(){
+  if(exporting)return;try{await actx?.resume()}catch(e){}
+  if(srcV.currentTime>=E.dur-0.05)srcV.currentTime=0;
+  try{await srcV.play()}catch(e){return}
+  ePlaying=true;startMusic(srcV.currentTime);ppIcon();
+}
+function pause(){srcV.pause();stopMusic();ePlaying=false;ppIcon()}
+$('pp').addEventListener('click',()=>ePlaying?pause():play());
+$('seek').addEventListener('input',()=>{srcV.currentTime=+$('seek').value});
+$('seek').addEventListener('change',()=>{if(ePlaying)startMusic(srcV.currentTime)});
+srcV.addEventListener('ended',()=>{stopMusic();ePlaying=false;ppIcon();if(exporting)finishExport()});
+
+function commitTiming(){if(starts.length===S.lines.length){S.timing=starts.map((s,i)=>[Math.round(s*1000),i]);save()}}
+let armed=0;
+$('reRec').addEventListener('click',()=>{
+  if(exporting)return;
+  if(Date.now()-armed>3000){armed=Date.now();$('reRec').textContent='Tap again to discard';setTimeout(()=>{$('reRec').textContent='← Record again'},3000);return}
+  leaveEditor();
+});
+function leaveEditor(){
+  pause();commitTiming();cancelAnimationFrame(eraf);$('reRec').textContent='← Record again';
+  $('editor').classList.add('hide');$('done').classList.add('hide');showStage();
+}
+
+/* ---------- export the final video ---------- */
+async function doExport(){
+  if(exporting||!E)return;pause();exporting=true;cancelExp=false;
+  $('busyBar').style.width='0';$('busy').classList.remove('hide');
+  await ensureFonts();try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
+  try{await actx?.resume()}catch(e){}
+  srcV.currentTime=0;await new Promise(r=>{srcV.onseeked=()=>{srcV.onseeked=null;r()};setTimeout(r,800)});
+  const tracks=[...ecv.captureStream(30).getVideoTracks(),...(mixDest?mixDest.stream.getAudioTracks():[])];
+  erec=newRecorder(tracks,6e6);eChunks=[];
+  erec.ondataavailable=e=>{if(e.data.size)eChunks.push(e.data)};erec.onstop=onExportStop;erec.start(1000);
+  try{await srcV.play()}catch(e){cancelExport();return}
+  ePlaying=true;startMusic(0);ppIcon();commitTiming();
+}
+function finishExport(){if(!exporting)return;exporting=false;srcV.pause();stopMusic();ePlaying=false;ppIcon();try{erec.stop()}catch(e){$('busy').classList.add('hide')}}
+function cancelExport(){cancelExp=true;finishExport()}
+function onExportStop(){
+  $('busy').classList.add('hide');if(cancelExp)return;
+  const type=erec.mimeType||eChunks[0]?.type||'video/webm';
+  finalBlob=new Blob(eChunks,{type});if(finalURL)URL.revokeObjectURL(finalURL);finalURL=URL.createObjectURL(finalBlob);
+  const ext=type.includes('mp4')?'mp4':'webm',name=((S.title||'my-song').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'my-song')+'.'+ext;
+  $('fin').src=finalURL;$('dl').href=finalURL;$('dl').download=name;$('dl').dataset.name=name;
+  $('revInfo').textContent=`${(finalBlob.size/1048576).toFixed(1)} MB · ${ext.toUpperCase()}`+(ext==='webm'?' · if an app won’t take WebM, try Share':'');
+  const file=new File([finalBlob],name,{type});
+  $('shareBtn').classList.toggle('hide',!(navigator.canShare&&navigator.canShare({files:[file]})));
+  $('done').classList.remove('hide');
+}
+$('saveBtn').addEventListener('click',doExport);
+$('cancelExp').addEventListener('click',cancelExport);
+$('shareBtn').addEventListener('click',async()=>{try{await navigator.share({files:[new File([finalBlob],$('dl').dataset.name,{type:finalBlob.type})],title:S.title||'My song'})}catch(e){}});
+$('backEdit').addEventListener('click',()=>{$('fin').pause();$('done').classList.add('hide')});
+$('newTake').addEventListener('click',()=>{$('fin').pause();leaveEditor()});
+
+populate();ppIcon();
 }
 </script>
 </body>
